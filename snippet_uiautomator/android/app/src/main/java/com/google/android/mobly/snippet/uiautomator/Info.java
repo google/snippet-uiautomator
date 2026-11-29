@@ -21,6 +21,7 @@ import android.graphics.Rect;
 import android.os.Build;
 import android.os.Build.VERSION;
 import android.view.Display;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject2;
@@ -83,6 +84,18 @@ public final class Info {
     return RectInfo.create(rect.top, rect.bottom, rect.left, rect.right);
   }
 
+  public static @Nullable RangeInfo getRangeInfo(
+      AccessibilityNodeInfo.@Nullable RangeInfo rangeInfo) {
+    if (rangeInfo == null) {
+      return null;
+    }
+    return RangeInfo.create(
+        /* type= */ rangeInfo.getType(),
+        /* min= */ rangeInfo.getMin(),
+        /* max= */ rangeInfo.getMax(),
+        /* current= */ rangeInfo.getCurrent());
+  }
+
   public static WindowInfo getWindowInfo(AccessibilityWindowInfo window) {
     Rect bounds = new Rect();
     window.getBoundsInScreen(bounds);
@@ -138,6 +151,27 @@ public final class Info {
 
     /** Returns the Y coordinate represents the right sideline of this object. */
     abstract int right();
+  }
+
+  /** Corresponds to android.view.accessibility.AccessibilityNodeInfo.RangeInfo. */
+  @AutoValue
+  public abstract static class RangeInfo {
+
+    public static RangeInfo create(int type, float min, float max, float current) {
+      return new AutoValue_Info_RangeInfo(type, min, max, current);
+    }
+
+    /** Returns the range type, one of AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_* values. */
+    abstract int type();
+
+    /** Returns the minimum value of the range. */
+    abstract float min();
+
+    /** Returns the maximum value of the range. */
+    abstract float max();
+
+    /** Returns the current value of the range. */
+    abstract float current();
   }
 
   /** Corresponds to the properties of androidx.test.uiautomator.Configurator. */

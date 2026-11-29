@@ -73,6 +73,22 @@ class Bounds(TypedDict):
   bottom: int
 
 
+class RangeInfo(TypedDict):
+  """Represents android.view.accessibility.AccessibilityNodeInfo.RangeInfo.
+
+  Attributes:
+    type: The range type (0=INT, 1=FLOAT, 2=PERCENT).
+    min: The minimum value of the range.
+    max: The maximum value of the range.
+    current: The current value of the range.
+  """
+
+  type: int
+  min: float
+  max: float
+  current: float
+
+
 class WindowInfo(TypedDict):
   """Represents android.view.accessibility.AccessibilityWindowInfo.
 

@@ -19,6 +19,7 @@ package com.google.android.mobly.snippet.uiautomator;
 import com.google.android.mobly.snippet.SnippetObjectConverter;
 import com.google.android.mobly.snippet.uiautomator.Info.ConfiguratorInfo;
 import com.google.android.mobly.snippet.uiautomator.Info.PointInfo;
+import com.google.android.mobly.snippet.uiautomator.Info.RangeInfo;
 import com.google.android.mobly.snippet.uiautomator.Info.RectInfo;
 import com.google.android.mobly.snippet.uiautomator.Info.UiDeviceInfo;
 import com.google.android.mobly.snippet.uiautomator.Info.UiObject2Info;
@@ -44,6 +45,13 @@ public class Converter implements SnippetObjectConverter {
       obj.put("bottom", rectInfo.bottom());
       obj.put("left", rectInfo.left());
       obj.put("right", rectInfo.right());
+      return obj;
+    } else if (object instanceof RangeInfo) {
+      RangeInfo rangeInfo = (RangeInfo) object;
+      obj.put("type", rangeInfo.type());
+      obj.put("min", rangeInfo.min());
+      obj.put("max", rangeInfo.max());
+      obj.put("current", rangeInfo.current());
       return obj;
     } else if (object instanceof ConfiguratorInfo) {
       ConfiguratorInfo configuratorInfo = (ConfiguratorInfo) object;
