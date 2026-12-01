@@ -35,6 +35,22 @@ def test_range_info_returns_rpc_result():
   mock_ui.getRangeInfo.assert_called_once_with(selector.to_dict())
 
 
+def test_range_info_with_non_finite_bounds_returns_none_fields():
+  range_info = {
+      'type': 1,
+      'min': None,
+      'max': 1.0,
+      'current': 0.5,
+  }
+  mock_ui = mock.Mock()
+  mock_ui.getRangeInfo.return_value = range_info
+  selector = byselector.BySelector(desc='Slider')
+  obj = uiobject2.UiObject2(mock_ui, selector)
+
+  assert obj.range_info == range_info
+  mock_ui.getRangeInfo.assert_called_once_with(selector.to_dict())
+
+
 def test_range_info_returns_none_when_unset():
   mock_ui = mock.Mock()
   mock_ui.getRangeInfo.return_value = None

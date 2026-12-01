@@ -41,6 +41,7 @@ import com.google.android.mobly.snippet.uiautomator.selector.Selector;
 import com.google.android.mobly.snippet.uiautomator.selector.SelectorException;
 import com.google.android.mobly.snippet.util.Log;
 import com.google.common.collect.ImmutableList;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -514,19 +515,25 @@ public class UiObject2Snippet implements Snippet {
   }
 
   private static @Nullable AccessibilityNodeInfo getAccessibilityNodeInfo(UiObject2 uiObject2) {
+    // Not all versions of UiObject2 cleanly expose this as public in all branches,
+    // so we can reflect it if it's package-private, or call it directly if public.
     try {
-      // Not all versions of UiObject2 cleanly expose this as public in all branches,
-      // so we can reflect it if it's package-private, or call it directly if public.
+      return uiObject2.getAccessibilityNodeInfo();
+    } catch (NoSuchMethodError | IllegalAccessError e) {
       try {
-        return uiObject2.getAccessibilityNodeInfo();
-      } catch (NoSuchMethodError | IllegalAccessError e) {
         Method m = UiObject2.class.getDeclaredMethod("getAccessibilityNodeInfo");
         m.setAccessible(true);
         return (AccessibilityNodeInfo) m.invoke(uiObject2);
+      } catch (InvocationTargetException invocationException) {
+        if (invocationException.getCause() instanceof StaleObjectException) {
+          throw (StaleObjectException) invocationException.getCause();
+        }
+        Log.e("Failed to invoke getAccessibilityNodeInfo on UiObject2", invocationException);
+        return null;
+      } catch (ReflectiveOperationException reflectiveException) {
+        Log.e("Failed to reflect getAccessibilityNodeInfo from UiObject2", reflectiveException);
+        return null;
       }
-    } catch (Exception e) {
-      Log.e("Failed to get AccessibilityNodeInfo from UiObject2", e);
-      return null;
     }
   }
 

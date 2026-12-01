@@ -49,9 +49,9 @@ public class Converter implements SnippetObjectConverter {
     } else if (object instanceof RangeInfo) {
       RangeInfo rangeInfo = (RangeInfo) object;
       obj.put("type", rangeInfo.type());
-      obj.put("min", rangeInfo.min());
-      obj.put("max", rangeInfo.max());
-      obj.put("current", rangeInfo.current());
+      putFiniteFloat(obj, "min", rangeInfo.min());
+      putFiniteFloat(obj, "max", rangeInfo.max());
+      putFiniteFloat(obj, "current", rangeInfo.current());
       return obj;
     } else if (object instanceof ConfiguratorInfo) {
       ConfiguratorInfo configuratorInfo = (ConfiguratorInfo) object;
@@ -119,5 +119,13 @@ public class Converter implements SnippetObjectConverter {
           jsonObject.has("waitForIdleTimeout") ? jsonObject.getLong("waitForIdleTimeout") : null);
     }
     return null;
+  }
+
+  private static void putFiniteFloat(JSONObject obj, String key, float value) throws JSONException {
+    if (Float.isFinite(value)) {
+      obj.put(key, value);
+    } else {
+      obj.put(key, JSONObject.NULL);
+    }
   }
 }
