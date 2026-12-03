@@ -123,7 +123,7 @@ public class Converter implements SnippetObjectConverter {
 
   private static void putFiniteFloat(JSONObject obj, String key, float value) throws JSONException {
     if (Float.isFinite(value)) {
-      obj.put(key, value);
+      obj.put(key, Float.valueOf(value));
     } else {
       obj.put(key, JSONObject.NULL);
     }
