@@ -19,6 +19,7 @@ package com.google.android.mobly.snippet.uiautomator;
 import com.google.android.mobly.snippet.SnippetObjectConverter;
 import com.google.android.mobly.snippet.uiautomator.Info.ConfiguratorInfo;
 import com.google.android.mobly.snippet.uiautomator.Info.PointInfo;
+import com.google.android.mobly.snippet.uiautomator.Info.RangeInfo;
 import com.google.android.mobly.snippet.uiautomator.Info.RectInfo;
 import com.google.android.mobly.snippet.uiautomator.Info.UiDeviceInfo;
 import com.google.android.mobly.snippet.uiautomator.Info.UiObject2Info;
@@ -44,6 +45,13 @@ public class Converter implements SnippetObjectConverter {
       obj.put("bottom", rectInfo.bottom());
       obj.put("left", rectInfo.left());
       obj.put("right", rectInfo.right());
+      return obj;
+    } else if (object instanceof RangeInfo) {
+      RangeInfo rangeInfo = (RangeInfo) object;
+      obj.put("type", rangeInfo.type());
+      putFiniteFloat(obj, "min", rangeInfo.min());
+      putFiniteFloat(obj, "max", rangeInfo.max());
+      putFiniteFloat(obj, "current", rangeInfo.current());
       return obj;
     } else if (object instanceof ConfiguratorInfo) {
       ConfiguratorInfo configuratorInfo = (ConfiguratorInfo) object;
@@ -111,5 +119,13 @@ public class Converter implements SnippetObjectConverter {
           jsonObject.has("waitForIdleTimeout") ? jsonObject.getLong("waitForIdleTimeout") : null);
     }
     return null;
+  }
+
+  private static void putFiniteFloat(JSONObject obj, String key, float value) throws JSONException {
+    if (Float.isFinite(value)) {
+      obj.put(key, Float.valueOf(value));
+    } else {
+      obj.put(key, JSONObject.NULL);
+    }
   }
 }

@@ -19,6 +19,7 @@ package com.google.android.mobly.snippet.uiautomator;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import android.graphics.Point;
+import android.os.Build;
 import android.view.accessibility.AccessibilityNodeInfo;
 import androidx.annotation.NonNull;
 import androidx.test.uiautomator.BySelector;
@@ -33,12 +34,14 @@ import com.google.android.mobly.snippet.Snippet;
 import com.google.android.mobly.snippet.rpc.Rpc;
 import com.google.android.mobly.snippet.rpc.RpcOptional;
 import com.google.android.mobly.snippet.uiautomator.Info.PointInfo;
+import com.google.android.mobly.snippet.uiautomator.Info.RangeInfo;
 import com.google.android.mobly.snippet.uiautomator.Info.RectInfo;
 import com.google.android.mobly.snippet.uiautomator.Info.UiObject2Info;
 import com.google.android.mobly.snippet.uiautomator.selector.Selector;
 import com.google.android.mobly.snippet.uiautomator.selector.SelectorException;
 import com.google.android.mobly.snippet.util.Log;
 import com.google.common.collect.ImmutableList;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -62,23 +65,8 @@ public class UiObject2Snippet implements Snippet {
     return getBoolean(
         selector,
         uiObject2 -> {
-          try {
-            // Not all versions of UiObject2 cleanly expose this as public in all branches,
-            // so we can reflect it if it's package-private, or call it directly if public.
-            try {
-              return uiObject2
-                  .getAccessibilityNodeInfo()
-                  .performAction(AccessibilityNodeInfo.ACTION_CLICK);
-            } catch (NoSuchMethodError | IllegalAccessError e) {
-              Method m = UiObject2.class.getDeclaredMethod("getAccessibilityNodeInfo");
-              m.setAccessible(true);
-              AccessibilityNodeInfo node = (AccessibilityNodeInfo) m.invoke(uiObject2);
-              return node != null && node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
-            }
-          } catch (Exception e) {
-            Log.e("Failed to get AccessibilityNodeInfo from UiObject2", e);
-            return false;
-          }
+          AccessibilityNodeInfo node = getAccessibilityNodeInfo(uiObject2);
+          return node != null && node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
         });
   }
 
@@ -245,9 +233,42 @@ public class UiObject2Snippet implements Snippet {
     }
   }
 
+  @Rpc(
+      description =
+          "Returns the AccessibilityNodeInfo.RangeInfo of this object, or null if not set.")
+  public @Nullable RangeInfo getRangeInfo(Selector selector) throws SelectorException {
+    Optional<UiObject2> uiObject2OrEmpty = Optional.ofNullable(selector.toUiObject2());
+    try {
+      return uiObject2OrEmpty
+          .map(UiObject2Snippet::getAccessibilityNodeInfo)
+          .map(AccessibilityNodeInfo::getRangeInfo)
+          .map(Info::getRangeInfo)
+          .orElse(null);
+    } finally {
+      recycle(uiObject2OrEmpty);
+    }
+  }
+
   @Rpc(description = "Returns the fully qualified resource name for this object's id.")
   public String getResourceName(Selector selector) throws SelectorException {
     return getString(selector, UiObject2::getResourceName);
+  }
+
+  @Rpc(description = "Returns the state description of this object, or an empty string if unset.")
+  public String getStateDescription(Selector selector) throws SelectorException {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+      return "";
+    }
+    return getString(
+        selector,
+        uiObject2 -> {
+          AccessibilityNodeInfo node = getAccessibilityNodeInfo(uiObject2);
+          if (node == null) {
+            return "";
+          }
+          CharSequence stateDescription = node.getStateDescription();
+          return stateDescription == null ? "" : stateDescription.toString();
+        });
   }
 
   @Rpc(description = "Returns the text value for this object.")
@@ -490,6 +511,29 @@ public class UiObject2Snippet implements Snippet {
       return Utils.waitUntilTrue(() -> selector.toUiObject2NoWait() == null, timeoutInMillis);
     } catch (StaleObjectException e) {
       return true;
+    }
+  }
+
+  private static @Nullable AccessibilityNodeInfo getAccessibilityNodeInfo(UiObject2 uiObject2) {
+    // Not all versions of UiObject2 cleanly expose this as public in all branches,
+    // so we can reflect it if it's package-private, or call it directly if public.
+    try {
+      return uiObject2.getAccessibilityNodeInfo();
+    } catch (NoSuchMethodError | IllegalAccessError e) {
+      try {
+        Method m = UiObject2.class.getDeclaredMethod("getAccessibilityNodeInfo");
+        m.setAccessible(true);
+        return (AccessibilityNodeInfo) m.invoke(uiObject2);
+      } catch (InvocationTargetException invocationException) {
+        if (invocationException.getCause() instanceof StaleObjectException) {
+          throw (StaleObjectException) invocationException.getCause();
+        }
+        Log.e("Failed to invoke getAccessibilityNodeInfo on UiObject2", invocationException);
+        return null;
+      } catch (ReflectiveOperationException reflectiveException) {
+        Log.e("Failed to reflect getAccessibilityNodeInfo from UiObject2", reflectiveException);
+        return null;
+      }
     }
   }
 

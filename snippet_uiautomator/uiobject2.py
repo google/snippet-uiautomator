@@ -813,9 +813,19 @@ class UiObject2:
     return self._ui.getApplicationPackage(self._selector.to_dict())
 
   @property
+  def range_info(self) -> Optional[constants.RangeInfo]:
+    """The AccessibilityNodeInfo.RangeInfo for this object, or None if unset."""
+    return self._ui.getRangeInfo(self._selector.to_dict())
+
+  @property
   def resource_id(self) -> str:
     """The fully qualified resource name for this object's id."""
     return self._ui.getResourceName(self._selector.to_dict())
+
+  @property
+  def state_description(self) -> str:
+    """The state description for this object, or an empty string if unset."""
+    return self._ui.getStateDescription(self._selector.to_dict())
 
   @property
   def text(self) -> str:

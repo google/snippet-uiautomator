@@ -40,8 +40,14 @@ while not example.exists:
 >>> example.package_name
 'com.android.example'
 
+>>> example.range_info
+{'type': 1, 'min': 0.0, 'max': 1.0, 'current': 0.5}
+
 >>> example.resource_id
 'android:id/title'
+
+>>> example.state_description
+'50%'
 
 >>> example.text
 'Example'

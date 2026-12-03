@@ -17,7 +17,7 @@
 import dataclasses
 import datetime
 import enum
-from typing import Dict, TypedDict
+from typing import Dict, Optional, TypedDict
 
 DEFAULT_SNIPPET_RPC_TIMEOUT = datetime.timedelta(minutes=10)
 DEFAULT_UI_WAIT_TIME = datetime.timedelta(seconds=10)
@@ -71,6 +71,22 @@ class Bounds(TypedDict):
   top: int
   right: int
   bottom: int
+
+
+class RangeInfo(TypedDict):
+  """Represents android.view.accessibility.AccessibilityNodeInfo.RangeInfo.
+
+  Attributes:
+    type: One of the AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_* values.
+    min: The minimum value of the range, or None if non-finite.
+    max: The maximum value of the range, or None if non-finite.
+    current: The current value of the range, or None if non-finite.
+  """
+
+  type: int
+  min: Optional[float]
+  max: Optional[float]
+  current: Optional[float]
 
 
 class WindowInfo(TypedDict):
